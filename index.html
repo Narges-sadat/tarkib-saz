@@ -83,7 +83,8 @@ footer{margin-top:28px;display:inline-block;background:var(--mint);border:2px so
 </main>
 <script>
 // داده‌ها ---------------------------------------------------------------
-const SIGNS=['ب','د','ت','ر','س','م','ن','ز'];
+const SIGNS=['ب','د','ت','ر','س','م','ن','ز','ش'];
+const N=SIGNS.length;                     // سطح‌های ۱ تا N: هر نشانه؛ دو سطح آخر: مرور
 const NOJOIN=['د','ر','ز'];               // نشانه‌هایی که به حرف بعد نمی‌چسبند
 const VOWELS=[                            // key / شکل روی کارت / متن ترکیب
  {show:'ـَ', add:'\u064E', medial:true},
@@ -184,7 +185,7 @@ function start(m,l){clearTimeout(timer);mode=m;level=l;q=0;busy=false;
  $('levels').hidden=m!=1;$('levels').style.display=m==1?'grid':'none';
  [...$('levels').children].forEach((b,i)=>b.className=i==level?'on':'');
  if(m==1){ // سطح ۱ تا ۸: هر نشانه؛ سطح ۹ و ۱۰: مرور ترکیبی
-  queue=level<8?mix([...VOWELS,...mix(VOWELS).slice(0,3)]).map(v=>[SIGNS[level],v])
+  queue=level<N?mix([...VOWELS,...mix(VOWELS).slice(0,3)]).map(v=>[SIGNS[level],v])
                :Array.from({length:PER},()=>[pick(SIGNS),pick(VOWELS)]);
   ask();
  }else{wordIdx=0;queue=mix(WORDS.slice(0,-1));queue.unshift(WORDS[WORDS.length-1]);word()}
@@ -193,10 +194,10 @@ function done(text,next){const s=$('stage');s.innerHTML='';s.append(el('div','pi
 
 function ask(){
  busy=false;
- if(q>=queue.length)return done('این سطح تمام شد!',()=>level<9?start(1,level+1):start(2,level));
+ if(q>=queue.length)return done('این سطح تمام شد!',()=>level<N+1?start(1,level+1):start(2,level));
  const [s,v]=queue[q],res=join(s,v),s1=$('stage');s1.innerHTML='';
  // سطح ۱۰ و سؤال‌های زوج: «تکهٔ دوم کدام است؟»
- const missing=q%2==1||level==9;
+ const missing=q%2==1||level==N+1;
  const row=el('div','row'),a=el('div','card',shape(s)),b=el('div','card'+(missing?' hole':''),missing?'؟':v.show),c=el('div','card'+(missing?' c0':' hole'),missing?res:'؟');
  row.append(a,el('span','op','+'),b,el('span','op','='),c);
  let opts;
@@ -234,7 +235,7 @@ function word(){
  $('msg').textContent='تکه‌ها را به ترتیب انتخاب کن';speak(w);
 }
 
-for(let i=0;i<10;i++)$('levels').append(el('button','','سطح '+fa(i+1),()=>start(1,i)));
+for(let i=0;i<N+2;i++)$('levels').append(el('button','','سطح '+fa(i+1),()=>start(1,i)));
 $('t1').onclick=()=>start(1,level);
 $('t2').onclick=()=>start(2,level);
 $('speak').onclick=()=>speak(say);
