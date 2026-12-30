@@ -87,14 +87,16 @@ const SIGNS=['ب','د','ت','ر','س','م','ن','ز','ش'];
 const N=SIGNS.length;                     // سطح‌های ۱ تا N: هر نشانه؛ دو سطح آخر: مرور
 const NOJOIN=['د','ر','ز'];               // نشانه‌هایی که به حرف بعد نمی‌چسبند
 const VOWELS=[                            // key / شکل روی کارت / متن ترکیب
- {show:'ـَ', add:'\u064E', medial:true},
+ {show:'ـَ', add:'\u064E', medial:true, mark:true},
+ {show:'ـِ', add:'\u0650', medial:true, mark:true},   // کسره
  {show:'ا',  add:'ا'},
  {show:'و',  add:'و'},
  {show:'یـ', add:'ی', medial:true},       // غیرآخر
- {show:'ی',  add:'ی'}                     // آخر
+ {show:'ی',  add:'ی'},                    // آخر
+ {show:'ـه', add:'ه'}                      // صدای «ـِ» با ه (مثل به، ده)
 ];
 const shape=s=>NOJOIN.includes(s)?s:s+'ـ';
-const join=(s,v)=>s+v.add+(v.medial&&!(v.add=='\u064E'&&NOJOIN.includes(s))?'ـ':'');
+const join=(s,v)=>s+v.add+(v.medial&&!(v.mark&&NOJOIN.includes(s))?'ـ':'');
 // کلمه‌ها: [کلمه، تصویر، تکه‌ها به ترتیب]
 const WORDS=[
  ['بابا','👨',['با','با']],['نان','🍞',['نا','ن']],['بام','🏠',['با','م']],['مار','🐍',['ما','ر']],
@@ -185,7 +187,7 @@ function start(m,l){clearTimeout(timer);mode=m;level=l;q=0;busy=false;
  $('levels').hidden=m!=1;$('levels').style.display=m==1?'grid':'none';
  [...$('levels').children].forEach((b,i)=>b.className=i==level?'on':'');
  if(m==1){ // سطح ۱ تا ۸: هر نشانه؛ سطح ۹ و ۱۰: مرور ترکیبی
-  queue=level<N?mix([...VOWELS,...mix(VOWELS).slice(0,3)]).map(v=>[SIGNS[level],v])
+  queue=level<N?mix([...VOWELS,...mix(VOWELS).slice(0,1)]).map(v=>[SIGNS[level],v])
                :Array.from({length:PER},()=>[pick(SIGNS),pick(VOWELS)]);
   ask();
  }else{wordIdx=0;queue=mix(WORDS.slice(0,-1));queue.unshift(WORDS[WORDS.length-1]);word()}
