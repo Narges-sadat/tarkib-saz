@@ -95,8 +95,8 @@ const VOWELS=[                            // key / شکل روی کارت / مت
  {show:'ی',  add:'ی'},                    // آخر
  {show:'ـه', add:'ه'}                      // صدای «ـِ» با ه (مثل به، ده)
 ];
-// «ی» با صداهای «یـ» و «ی» ترکیب نمی‌شود (یی بی‌معنی است)
-const okPair=(s,v)=>!(s=='ی'&&v.add=='ی');
+// همهٔ نشانه‌ها با همهٔ صداها ترکیب می‌شوند (حتی «ی» با «ی»)؛ اگر قرار شد ترکیبی حذف شود، همین‌جا شرطش را بنویسید
+const okPair=(s,v)=>true;
 const vowelsFor=s=>VOWELS.filter(v=>okPair(s,v));
 const shape=s=>NOJOIN.includes(s)?s:s+'ـ';
 const join=(s,v)=>s+v.add+(v.medial&&!(v.mark&&NOJOIN.includes(s))?'ـ':'');
