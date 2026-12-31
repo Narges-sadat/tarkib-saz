@@ -83,7 +83,7 @@ footer{margin-top:28px;display:inline-block;background:var(--mint);border:2px so
 </main>
 <script>
 // داده‌ها ---------------------------------------------------------------
-const SIGNS=['ب','د','ت','ر','س','م','ن','ز','ش'];
+const SIGNS=['ب','د','ت','ر','س','م','ن','ز','ش','ی'];
 const N=SIGNS.length;                     // سطح‌های ۱ تا N: هر نشانه؛ دو سطح آخر: مرور
 const NOJOIN=['د','ر','ز'];               // نشانه‌هایی که به حرف بعد نمی‌چسبند
 const VOWELS=[                            // key / شکل روی کارت / متن ترکیب
@@ -95,6 +95,9 @@ const VOWELS=[                            // key / شکل روی کارت / مت
  {show:'ی',  add:'ی'},                    // آخر
  {show:'ـه', add:'ه'}                      // صدای «ـِ» با ه (مثل به، ده)
 ];
+// «ی» با صداهای «یـ» و «ی» ترکیب نمی‌شود (یی بی‌معنی است)
+const okPair=(s,v)=>!(s=='ی'&&v.add=='ی');
+const vowelsFor=s=>VOWELS.filter(v=>okPair(s,v));
 const shape=s=>NOJOIN.includes(s)?s:s+'ـ';
 const join=(s,v)=>s+v.add+(v.medial&&!(v.mark&&NOJOIN.includes(s))?'ـ':'');
 // کلمه‌ها: [کلمه، تصویر، تکه‌ها به ترتیب]
@@ -193,8 +196,8 @@ function start(m,l){clearTimeout(timer);mode=m;level=l;q=0;busy=false;
  $('levels').hidden=m!=1;$('levels').style.display=m==1?'grid':'none';
  [...$('levels').children].forEach((b,i)=>b.className=i==level?'on':'');
  if(m==1){ // سطح ۱ تا ۸: هر نشانه؛ سطح ۹ و ۱۰: مرور ترکیبی
-  queue=level<N?mix([...VOWELS,...mix(VOWELS).slice(0,1)]).map(v=>[SIGNS[level],v])
-               :Array.from({length:PER},()=>[pick(SIGNS),pick(VOWELS)]);
+  queue=level<N?mix([...vowelsFor(SIGNS[level]),...mix(vowelsFor(SIGNS[level])).slice(0,1)]).map(v=>[SIGNS[level],v])
+               :Array.from({length:PER},()=>{let s,v;do{s=pick(SIGNS);v=pick(VOWELS)}while(!okPair(s,v));return[s,v]});
   ask();
  }else{wordIdx=0;queue=mix(WORDS.slice(0,-1));queue.unshift(WORDS[WORDS.length-1]);word()}
 }
@@ -210,10 +213,10 @@ function ask(){
  row.append(a,el('span','op','+'),b,el('span','op','='),c);
  let opts;
  if(missing){ // «یـ» و «ی» را کنار هم گزینه نمی‌کنیم چون صدایشان یکی است
-  opts=mix([v,...mix(VOWELS.filter(x=>x.add!=v.add&&x.add!='ی')).slice(0,2)]).map(x=>[x.show,x===v]);
+  opts=mix([v,...mix(vowelsFor(s).filter(x=>x.add!=v.add&&x.add!='ی')).slice(0,2)]).map(x=>[x.show,x===v]);
  }else{
-  const others=VOWELS.filter(x=>join(s,x)!=res).map(x=>join(s,x));
-  const otherSign=join(pick(SIGNS.filter(x=>x!=s)),v);
+  const others=vowelsFor(s).filter(x=>join(s,x)!=res).map(x=>join(s,x));
+  const otherSign=join(pick(SIGNS.filter(x=>x!=s&&okPair(x,v))),v);
   opts=mix([[res,true],[pick([...new Set(others)]),false],[otherSign,false]]);
  }
  const ch=el('div','row');
